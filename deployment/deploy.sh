@@ -120,6 +120,11 @@ function show_endpoints(){
     echo "${bold}${text_yellow}NEXT STEPS: To finalize, set your account's webhook to${reset}"
     echo "${bold}Callback URL: ${text_yellow}${ENDPOINT}/webhook-wci${reset}"
     echo "${bold}Verify token: ${text_yellow}${API_KEY}${reset}"
+    if [ "${PARTNER_TYPE}" = "WHATSAPP" ]; then
+        echo "${bold}Webhook Auth: ${text_yellow}Meta X-Hub-Signature-256 enabled (using WHATSAPP_APP_SECRET)${reset}"
+    else
+        echo "${bold}Webhook Auth: ${text_yellow}Pass WEBHOOK_AUTH_TOKEN via 'Authorization: Bearer <token>', 'X-WCI-Token', or '?token=<token>'${reset}"
+    fi
     echo "${bold}Lead URL: ${text_yellow}${ENDPOINT}/webhook${reset}"
     echo "${bold}Message Ads URL: ${text_yellow}${ENDPOINT}/webhook-ctm${reset}"
     echo
@@ -139,6 +144,18 @@ function deploy_app(){
     echo -n "How would like to connect to your WhatsApp Business Account? Through BOTMAKER, TAKE, INFOBIP, HERMES, WHATSAPP (Choose and type one):"
     read -r PARTNER_TYPE
 
+    WHATSAPP_APP_SECRET=""
+    WEBHOOK_AUTH_TOKEN=""
+    if [ "${PARTNER_TYPE}" = "WHATSAPP" ]; then
+        echo -n "Type your Meta WhatsApp App Secret (used to verify X-Hub-Signature-256 on POST /webhook-wci):"
+        read -rs WHATSAPP_APP_SECRET
+        echo
+    else
+        echo -n "Type a Webhook Auth Token (used to authenticate POST /webhook-wci from your BSP):"
+        read -rs WEBHOOK_AUTH_TOKEN
+        echo
+    fi
+
     echo -n "Would you like to enable ECL - Enhanced Conversion for Leads? (E.g. true/false):"
     read -r ECL_ENABLED
 
@@ -152,7 +169,9 @@ function deploy_app(){
     sed -i "s/{{REGION}}/$REGION/g" ./deployment/app.yaml
     sed -i "s/{{SERVICE_ACCOUNT}}/${SERVICE_ACCOUNT}/g" ./deployment/app.yaml
     sed -i "s/{{BQ_DATASET_NAME}}/$BQ_DATASET_NAME/g" ./deployment/app.yaml
-    sed -i "s/{{API_KEY}}/${API_KEY}/g" ./deployment/app.yaml
+    sed -i "s|{{API_KEY}}|${API_KEY}|g" ./deployment/app.yaml
+    sed -i "s|{{WHATSAPP_APP_SECRET}}|${WHATSAPP_APP_SECRET}|g" ./deployment/app.yaml
+    sed -i "s|{{WEBHOOK_AUTH_TOKEN}}|${WEBHOOK_AUTH_TOKEN}|g" ./deployment/app.yaml
     sed -i "s/{{PROTOCOL_MESSAGE}}/${PROTOCOL_MESSAGE}/g" ./deployment/app.yaml
     sed -i "s/{{WELCOME_MESSAGE}}/${WELCOME_MESSAGE}/g" ./deployment/app.yaml
     sed -i "s/{{STATS_OPTIN}}/${STATS_OPTIN}/g" ./deployment/app.yaml

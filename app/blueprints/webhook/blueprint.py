@@ -13,7 +13,7 @@
 # limitations under the License.
 
 import os
-from middlewares.auth import auth_required
+from middlewares.auth import auth_required, webhook_auth_required
 from helpers.webhook.helpers import (
     generate_a_protocol,
     get_default_messages,
@@ -86,6 +86,7 @@ def process_protocol():
 
 
 @webhook_page.route("/webhook-wci", methods=["POST"])
+@webhook_auth_required
 def process_message():
     """
     Process message received
