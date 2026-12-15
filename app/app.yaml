@@ -37,6 +37,10 @@ spec:
           value: "{{BQ_DATASET_NAME}}"
         - name: API_KEY
           value: "{{API_KEY}}"
+        - name: WHATSAPP_APP_SECRET
+          value: "{{WHATSAPP_APP_SECRET}}"
+        - name: WEBHOOK_AUTH_TOKEN
+          value: "{{WEBHOOK_AUTH_TOKEN}}"
         - name: PROTOCOL_MESSAGE
           value: "{{PROTOCOL_MESSAGE}}"
         - name: CTM_PROTOCOL_MESSAGE
